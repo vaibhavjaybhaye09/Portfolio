@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pom_v7.riv — Interactive 3D Character Demo</title>
+  <style>
+    :root {
+      --bg-studio: #ECEEF2;
+      --panel-bg: #F9FAFB;
+      --card-bg: #FFFFFF;
+      --ink: #1F2937;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+      --tint: #8B5CF6;
+      --tint-soft: #EDE9FE;
+      --tint-track: #DDD6FE;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg-studio);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    }
+
+    .app-shell {
+      display: flex;
+      width: 100%;
+      height: 100vh;
+    }
+
+    /* Left 55% 3D Studio */
+    .stage-pane {
+      position: relative;
+      width: 55%;
+      height: 100%;
+      background: radial-gradient(circle at 48% 40%, #F8F9FA 0%, #E7E9EE 72%, #DFE2E8 100%);
+      overflow: hidden;
+    }
+
+    #canvas-host {
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    #canvas-host:active {
+      cursor: grabbing;
+    }
+
+    .stage-badge {
+      position: absolute;
+      left: 20px;
+      top: 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(0, 0, 0, 0.07);
+      backdrop-filter: blur(8px);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+      pointer-events: none;
+    }
+
+    .tour-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--tint);
+      animation: pulse 1.4s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.55; }
+    }
+
+    .stage-hint {
+      position: absolute;
+      left: 20px;
+      bottom: 18px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.72);
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      pointer-events: none;
+    }
+
+    /* Right 45% Control Panel */
+    .panel-pane {
+      width: 45%;
+      height: 100%;
+      background: var(--panel-bg);
+      border-left: 1px solid var(--border);
+      padding: 22px 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tint-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+      background: var(--tint);
+      box-shadow: 0 0 0 4px var(--tint-soft);
+      transition: background 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    h1 {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin-top: 3px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .tour-btn {
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .tour-btn.active {
+      background: var(--tint-soft);
+      border-color: var(--tint);
+      color: var(--tint);
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px 15px;
+      box-shadow: 0 2px 10px rgba(17, 24, 39, 0.03);
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Live JSON Block */
+    .json-block {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: #374151;
+    }
+
+    .json-row {
+      padding: 1px 8px;
+      margin: 0 -8px;
+      border-radius: 6px;
+      transition: background-color 0.55s ease;
+      white-space: pre;
+    }
+
+    .json-row.flash {
+      background-color: #FEF3C7;
+      transition: background-color 0.05s ease;
+    }
+
+    .j-key { color: #374151; }
+    .j-num { color: #EA580C; font-weight: 700; }
+    .j-cmt { color: #9CA3AF; }
+
+    /* State Machine 4x2 Pill Grid */
+    .state-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .state-pill {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #F3F4F6;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 9px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: border-color 0.2s ease, transform 0.15s ease, color 0.2s ease;
+      user-select: none;
+    }
+
+    .state-pill:hover {
+      transform: translateY(-1px);
+      border-color: #D1D5DB;
+    }
+
+    .state-pill .pill-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: var(--tint);
+      opacity: 0.92;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .state-pill.active {
+      background: var(--tint-track);
+      border-color: var(--tint);
+      color: #FFFFFF;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+    }
+
+    .state-pill span {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Controls Row: Colour + Mesh + Speed + Orbit */
+    .controls-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .swatches {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .swatch:hover {
+      transform: scale(1.1);
+    }
+
+    .swatch.selected {
+      box-shadow: 0 0 0 2.5px #FFFFFF, 0 0 0 5px var(--ink);
+      transform: scale(1.08);
+    }
+
+    .toggle-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .switch-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .switch {
+      position: relative;
+      width: 40px;
+      height: 22px;
+      border-radius: 999px;
+      background: #D1D5DB;
+      transition: background 0.22s ease;
+    }
+
+    .switch.on {
+      background: var(--tint);
+    }
+
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      transition: transform 0.22s ease;
+    }
+
+    .switch.on::after {
+      transform: translateX(18px);
+    }
+
+    .speed-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+    }
+
+    .speed-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--tint);
+      cursor: pointer;
+    }
+
+    /* Event Log */
+    .log-list {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.6;
+      max-height: 128px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .log-item {
+      white-space: pre;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (max-width: 960px) {
+      html, body {
+        overflow: auto;
+      }
+      .app-shell {
+        flex-direction: column;
+        height: auto;
+      }
+      .stage-pane {
+        width: 100%;
+        height: 52vh;
+        min-height: 360px;
+      }
+      .panel-pane {
+        width: 100%;
+        height: auto;
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left 55%: 3D Studio -->
+    <div class="stage-pane">
+      <div id="canvas-host"></div>
+      <div class="stage-badge">
+        <span class="tour-dot" id="tour-dot"></span>
+        <span id="stage-status">Auto-tour • Hello</span>
+      </div>
+      <div class="stage-hint">Drag to inspect • Click Pom to cycle reactions</div>
+    </div>
+
+    <!-- Right 45%: View-Model Control Panel -->
+    <aside class="panel-pane">
+      <div class="panel-header">
+        <div>
+          <div class="title-row">
+            <span class="tint-dot"></span>
+            <h1>pom_v7.riv</h1>
+          </div>
+          <p class="subtitle">Live data from the view model drives every state.</p>
+        </div>
+        <button id="tour-toggle" class="tour-btn active" type="button">Auto-tour: ON</button>
+      </div>
+
+      <!-- Live JSON Block -->
+      <div class="card">
+        <div class="section-label">
+          <span>View Model</span>
+          <span style="font-family: monospace; font-weight: 500;">{clip, tint, xray, speed, orbit}</span>
+        </div>
+        <div class="json-block" id="json-block">
+          <div class="json-row" data-key="brace1">{</div>
+          <div class="json-row" data-key="clip">  <span class="j-key">"clip"</span>: <span class="j-num" id="j-clip">1</span>,  <span class="j-cmt" id="c-clip">// hello</span></div>
+          <div class="json-row" data-key="tint">  <span class="j-key">"tint"</span>: <span class="j-num" id="j-tint">0</span>,  <span class="j-cmt" id="c-tint">// violet</span></div>
+          <div class="json-row" data-key="xray">  <span class="j-key">"xray"</span>: <span class="j-num" id="j-xray">0</span>,  <span class="j-cmt" id="c-xray">// fur</span></div>
+          <div class="json-row" data-key="speed">  <span class="j-key">"speed"</span>: <span class="j-num" id="j-speed">1</span>,</div>
+          <div class="json-row" data-key="orbit">  <span class="j-key">"orbit"</span>: <span class="j-num" id="j-orbit">0</span>   <span class="j-cmt" id="c-orbit">// fixed front</span></div>
+          <div class="json-row" data-key="brace2">}</div>
+        </div>
+      </div>
+
+      <!-- State Machine 4x2 Pill Grid -->
+      <div class="card">
+        <div class="section-label">
+          <span>State machine</span>
+          <span id="clip-duration-label" style="font-family: monospace;">0.4s blend</span>
+        </div>
+        <div class="state-grid" id="state-grid"></div>
+      </div>
+
+      <!-- Colour + Mesh + Speed + Orbit -->
+      <div class="card">
+        <div class="controls-row">
+          <div>
+            <div class="section-label"><span>Colour</span></div>
+            <div class="swatches" id="swatch-row"></div>
+          </div>
+
+          <div class="toggle-group">
+            <label class="switch-wrap" id="mesh-toggle-btn">
+              <span>Mesh</span>
+              <span class="switch" id="mesh-switch"></span>
+            </label>
+            <label class="switch-wrap" id="orbit-toggle-btn">
+              <span>Orbit</span>
+              <span class="switch" id="orbit-switch"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="speed-row">
+          <span style="color: var(--muted); font-weight: 700;">SPEED</span>
+          <input id="speed-slider" type="range" min="0.25" max="2.5" step="0.05" value="1" />
+          <span id="speed-val" style="min-width: 42px; text-align: right; font-weight: 700;">1.00x</span>
+        </div>
+      </div>
+
+      <!-- Event Log -->
+      <div class="card" style="flex: 1;">
+        <div class="section-label"><span>Event log</span></div>
+        <div class="log-list" id="event-log"></div>
+      </div>
+    </aside>
+  </div>
+
+  <script type="module">
+    import * as THREE from "https://esm.sh/three@0.174.0";
+
+    const STATES = [
+      { id: 1, key: "hello", label: "Hello", duration: 2.2 },
+      { id: 2, key: "think", label: "Think", duration: 2.4 },
+      { id: 3, key: "idea",  label: "Idea",  duration: 2.0 },
+      { id: 4, key: "walk",  label: "Walk",  duration: 1.4 },
+      { id: 5, key: "sit",   label: "Sit",   duration: 2.6 },
+      { id: 6, key: "dance", label: "Dance", duration: 2.2 },
+      { id: 7, key: "shy",   label: "Shy",   duration: 2.4 },
+      { id: 8, key: "yawn",  label: "Yawn",  duration: 2.6 },
+    ];
+
+    const TINTS = [
+      { id: 0, name: "violet", body: "#8B5CF6", soft: "#EDE9FE", track: "#C4B5FD", ball: "#FFE01B" },
+      { id: 1, name: "coral",  body: "#FB7185", soft: "#FFE4E6", track: "#FDA4AF", ball: "#14B8A6" },
+      { id: 2, name: "sky",    body: "#38BDF8", soft: "#E0F2FE", track: "#7DD3FC", ball: "#F97316" },
+      { id: 3, name: "butter", body: "#FACC15", soft: "#FEF9C3", track: "#FDE047", ball: "#7C3AED" },
+      { id: 4, name: "teal",   body: "#14B8A6", soft: "#CCFBF1", track: "#5EEAD4", ball: "#FB7185" },
+    ];
+
+    const viewModel = {
+      clip: 1,
+      tint: 0,
+      xray: 0,
+      speed: 1,
+      orbit: 0,
+    };
+
+    let autoTour = true;
+    let tourIndex = 0;
+    let tourTimer = 0;
+    const TOUR_SEQUENCE = [
+      { clip: 1, tint: 0, xray: 0, hold: 2.6 },
+      { clip: 2, tint: 1, xray: 0, hold: 2.8 },
+      { clip: 3, tint: 2, xray: 0, hold: 2.5 },
+      { clip: 4, tint: 3, xray: 0, hold: 2.6 },
+      { clip: 6, tint: 4, xray: 1, hold: 3.2 },
+      { clip: 5, tint: 0, xray: 0, hold: 2.8 },
+    ];
+
+    // -----------------------------------------------------------------------
+    // Three.js Studio Setup
+    // -----------------------------------------------------------------------
+    const host = document.getElementById("canvas-host");
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(host.clientWidth, host.clientHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    host.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(36, host.clientWidth / host.clientHeight, 0.1, 40);
+    camera.position.set(0, 1.32, 4.75);
+    camera.lookAt(0, 0.98, 0);
+
+    // Gentle key & rim light + studio fill
+    const hemi = new THREE.HemisphereLight("#FFFFFF", "#D8DCE6", 1.1);
+    scene.add(hemi);
+
+    const keyLight = new THREE.DirectionalLight("#FFFDF8", 1.45);
+    keyLight.position.set(2.8, 4.6, 3.4);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(1024, 1024);
+    keyLight.shadow.radius = 6;
+    keyLight.shadow.camera.near = 1;
+    keyLight.shadow.camera.far = 14;
+    keyLight.shadow.camera.left = -2.2;
+    keyLight.shadow.camera.right = 2.2;
+    keyLight.shadow.camera.top = 2.8;
+    keyLight.shadow.camera.bottom = -1.2;
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight("#E0E7FF", 0.95);
+    rimLight.position.set(-3.0, 2.8, -3.2);
+    scene.add(rimLight);
+
+    // Soft Floor Shadow Receiver
+    const floorGeo = new THREE.CircleGeometry(2.6, 48);
+    const floorMat = new THREE.ShadowMaterial({ opacity: 0.15 });
+    const floor = new THREE.Mesh(floorGeo, floorMat);
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    // Soft radial contact shadow fallback
+    const shadowCanvas = document.createElement("canvas");
+    shadowCanvas.width = 128;
+    shadowCanvas.height = 128;
+    const sCtx = shadowCanvas.getContext("2d");
+    const sGrad = sCtx.createRadialGradient(64, 64, 8, 64, 64, 60);
+    sGrad.addColorStop(0, "rgba(31,41,55,0.22)");
+    sGrad.addColorStop(0.55, "rgba(31,41,55,0.08)");
+    sGrad.addColorStop(1, "rgba(31,41,55,0)");
+    sCtx.fillStyle = sGrad;
+    sCtx.fillRect(0, 0, 128, 128);
+    const contactShadow = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.75, 1.75),
+      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(shadowCanvas), transparent: true, depthWrite: false })
+    );
+    contactShadow.rotation.x = -Math.PI / 2;
+    contactShadow.position.y = 0.004;
+    scene.add(contactShadow);
+
+    // -----------------------------------------------------------------------
+    // Shell-Fur + Sweeping Tint + X-Ray Crossfade Shader
+    // -----------------------------------------------------------------------
+    const furUniforms = {
+      uColor: { value: new THREE.Color(TINTS[0].body) },
+      uPrevColor: { value: new THREE.Color(TINTS[0].body) },
+      uSweep: { value: 1.0 },
+      uXray: { value: 0.0 },
+      uTime: { value: 0.0 },
+      uKeyDir: { value: new THREE.Vector3(2.8, 4.6, 3.4).normalize() },
+      uRimDir: { value: new THREE.Vector3(-3.0, 2.8, -3.2).normalize() },
+    };
+
+    const furMaterials = [];
+    const wireMaterials = [];
+
+    function createFurMaterial(shellLayer, totalShells) {
+      const mat = new THREE.ShaderMaterial({
+        uniforms: {
+          uColor: furUniforms.uColor,
+          uPrevColor: furUniforms.uPrevColor,
+          uSweep: furUniforms.uSweep,
+          uXray: furUniforms.uXray,
+          uTime: furUniforms.uTime,
+          uKeyDir: furUniforms.uKeyDir,
+          uRimDir: furUniforms.uRimDir,
+          uLayer: { value: shellLayer },
+          uLayers: { value: totalShells },
+        },
+        transparent: shellLayer > 0,
+        depthWrite: shellLayer === 0,
+        vertexShader: /* glsl */`
+          uniform float uLayer;
+          uniform float uLayers;
+          uniform float uTime;
+          varying vec3 vNormalW;
+          varying vec3 vPosLocal;
+          varying vec3 vPosW;
+          varying vec3 vViewDir;
+
+          void main() {
+            float h = uLayer / uLayers;
+            float offset = h * 0.036;
+            vec3 displaced = position + normal * offset;
+            // Subtle plush gravity droop + micro breeze on outer tips
+            displaced.y -= h * h * 0.008;
+            displaced.x += sin(uTime * 2.2 + position.y * 6.0) * h * 0.0035;
+
+            vec4 worldPos = modelMatrix * vec4(displaced, 1.0);
+            vPosW = worldPos.xyz;
+            vPosLocal = position;
+            vNormalW = normalize(mat3(modelMatrix) * normal);
+            vViewDir = normalize(cameraPosition - worldPos.xyz);
+            gl_Position = projectionMatrix * viewMatrix * worldPos;
+          }
+        `,
+        fragmentShader: /* glsl */`
+          uniform vec3 uColor;
+          uniform vec3 uPrevColor;
+          uniform float uSweep;
+          uniform float uXray;
+          uniform float uLayer;
+          uniform float uLayers;
+          uniform vec3 uKeyDir;
+          uniform vec3 uRimDir;
+
+          varying vec3 vNormalW;
+          varying vec3 vPosLocal;
+          varying vec3 vPosW;
+          varying vec3 vViewDir;
+
+          float hash3(vec3 p) {
+            p = fract(p * 0.3183099 + vec3(0.1, 0.2, 0.3));
+            p *= 17.0;
+            return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+          }
+
+          void main() {
+            float h = uLayer / uLayers;
+            // Vertical feet-to-head color sweep with soft gradient edge
+            float sweepHeight = mix(-0.15, 2.05, uSweep);
+            float mixMask = smoothstep(sweepHeight - 0.24, sweepHeight + 0.04, vPosW.y);
+            vec3 baseTint = mix(uColor, uPrevColor, mixMask);
+
+            // Procedural fur strand mask on outer shells
+            float alpha = 1.0;
+            if (uLayer > 0.0) {
+              vec3 cell = floor(vPosLocal * 78.0);
+              float strand = hash3(cell);
+              if (strand < h * 0.78) discard;
+              alpha = (1.0 - h * 0.72) * 0.68;
+            }
+
+            // Soft felt / plush lighting
+            float ndl = max(dot(normalize(vNormalW), uKeyDir), 0.0);
+            float wrap = clamp((dot(normalize(vNormalW), uKeyDir) + 0.55) / 1.55, 0.0, 1.0);
+            float rim = pow(1.0 - max(dot(normalize(vNormalW), normalize(vViewDir)), 0.0), 2.4);
+            float shadowAO = mix(0.62, 1.0, h);
+
+            vec3 lit = baseTint * (0.46 + 0.56 * wrap) * shadowAO;
+            lit += baseTint * 0.22 * ndl;
+            lit += mix(baseTint, vec3(1.0), 0.65) * rim * 0.34;
+
+            // Crossfade out when X-Ray active
+            float finalAlpha = alpha * (1.0 - uXray * 0.96);
+            if (finalAlpha < 0.02) discard;
+            gl_FragColor = vec4(lit, finalAlpha);
+          }
+        `,
+      });
+      furMaterials.push(mat);
+      return mat;
+    }
+
+    function addFuzzyPart(parent, geometry, withShadow = true) {
+      const grp = new THREE.Group();
+      const totalShells = 4;
+      for (let i = 0; i <= totalShells; i++) {
+        const m = new THREE.Mesh(geometry, createFurMaterial(i, totalShells));
+        if (i === 0 && withShadow) {
+          m.castShadow = true;
+          m.receiveShadow = true;
+        }
+        grp.add(m);
+      }
+      // Lilac wireframe overlay for X-Ray mode
+      const wireMat = new THREE.MeshBasicMaterial({
+        color: "#A78BFA",
+        wireframe: true,
+        transparent: true,
+        opacity: 0.0,
+        depthWrite: false,
+      });
+      wireMaterials.push(wireMat);
+      const wireMesh = new THREE.Mesh(geometry, wireMat);
+      wireMesh.scale.setScalar(1.005);
+      grp.add(wireMesh);
+      parent.add(grp);
+      return grp;
+    }
+
+    // -----------------------------------------------------------------------
+    // Build Pom Bone Hierarchy & Primitives
+    // -----------------------------------------------------------------------
+    const pomRoot = new THREE.Group();
+    scene.add(pomRoot);
+
+    const pelvis = new THREE.Group();
+    pelvis.position.set(0, 0.72, 0);
+    pomRoot.add(pelvis);
+
+    const torso = new THREE.Group();
+    pelvis.add(torso);
+
+    // Chubby egg-shaped body (wider bottom, gently tapered crown)
+    const eggGeo = new THREE.SphereGeometry(0.56, 28, 22);
+    const eggPos = eggGeo.attributes.position;
+    for (let i = 0; i < eggPos.count; i++) {
+      const x = eggPos.getX(i);
+      const y = eggPos.getY(i);
+      const z = eggPos.getZ(i);
+      const normY = y / 0.56; // -1 .. +1
+      const chubby = 1.0 + (0.14 * (1.0 - normY) * 0.5) - 0.08 * Math.max(0, normY);
+      eggPos.setXYZ(i, x * chubby * 1.03, y * 1.24 + 0.16, z * chubby * 0.96);
+    }
+    eggGeo.computeVertexNormals();
+    addFuzzyPart(torso, eggGeo, true);
+
+    // Head Group (face & ears sit on upper egg crown)
+    const headGroup = new THREE.Group();
+    headGroup.position.set(0, 0.56, 0);
+    torso.add(headGroup);
+
+    // Two small round bear ears
+    const earGeo = new THREE.SphereGeometry(0.145, 16, 14);
+    const leftEar = new THREE.Group();
+    leftEar.position.set(-0.34, 0.19, -0.02);
+    addFuzzyPart(leftEar, earGeo, true);
+    headGroup.add(leftEar);
+
+    const rightEar = new THREE.Group();
+    rightEar.position.set(0.34, 0.19, -0.02);
+    addFuzzyPart(rightEar, earGeo, true);
+    headGroup.add(rightEar);
+
+    // Antenna with glossy contrasting ball
+    const antennaRoot = new THREE.Group();
+    antennaRoot.position.set(0, 0.28, -0.01);
+    headGroup.add(antennaRoot);
+
+    const stalkGeo = new THREE.CylinderGeometry(0.018, 0.024, 0.26, 12);
+    const stalkMat = new THREE.MeshStandardMaterial({ color: "#374151", roughness: 0.4, metalness: 0.1 });
+    const stalk = new THREE.Mesh(stalkGeo, stalkMat);
+    stalk.position.y = 0.13;
+    antennaRoot.add(stalk);
+
+    const antennaTip = new THREE.Group();
+    antennaTip.position.set(0, 0.28, 0);
+    antennaRoot.add(antennaTip);
+
+    const ballMat = new THREE.MeshPhysicalMaterial({
+      color: TINTS[0].ball,
+      roughness: 0.12,
+      metalness: 0.05,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.08,
+    });
+    const antennaBall = new THREE.Mesh(new THREE.SphereGeometry(0.085, 20, 16), ballMat);
+    antennaBall.castShadow = true;
+    antennaTip.add(antennaBall);
+
+    // Face features (dot eyes, curved "^ ^" happy eyes, blush cheeks, tiny mouth + yawn O)
+    const faceGroup = new THREE.Group();
+    faceGroup.position.set(0, -0.06, 0.50);
+    headGroup.add(faceGroup);
+
+    const eyeDotGeo = new THREE.SphereGeometry(0.036, 14, 12);
+    const darkFeatureMat = new THREE.MeshStandardMaterial({ color: "#111827", roughness: 0.25 });
+    const leftEyeDot = new THREE.Mesh(eyeDotGeo, darkFeatureMat);
+    leftEyeDot.position.set(-0.145, 0.04, 0.01);
+    const rightEyeDot = new THREE.Mesh(eyeDotGeo, darkFeatureMat);
+    rightEyeDot.position.set(0.145, 0.04, 0.01);
+    faceGroup.add(leftEyeDot, rightEyeDot);
+
+    // Curved "^ ^" happy eyes
+    function makeArcMesh(radius, tube, arcAngle) {
+      const g = new THREE.TorusGeometry(radius, tube, 10, 18, arcAngle);
+      const m = new THREE.Mesh(g, darkFeatureMat);
+      return m;
+    }
+    const leftEyeHappy = makeArcMesh(0.044, 0.012, Math.PI);
+    leftEyeHappy.position.set(-0.145, 0.02, 0.015);
+    const rightEyeHappy = makeArcMesh(0.044, 0.012, Math.PI);
+    rightEyeHappy.position.set(0.145, 0.02, 0.015);
+    leftEyeHappy.visible = false;
+    rightEyeHappy.visible = false;
+    faceGroup.add(leftEyeHappy, rightEyeHappy);
+
+    // Pink blush cheeks
+    const blushGeo = new THREE.SphereGeometry(0.072, 16, 12);
+    const blushMat = new THREE.MeshStandardMaterial({
+      color: "#FB7185",
+      roughness: 0.85,
+      transparent: true,
+      opacity: 0.65,
+    });
+    const leftCheek = new THREE.Mesh(blushGeo, blushMat);
+    leftCheek.scale.set(1.25, 0.72, 0.38);
+    leftCheek.position.set(-0.23, -0.055, -0.01);
+
+    const rightCheek = new THREE.Mesh(blushGeo, blushMat);
+    rightCheek.scale.set(1.25, 0.72, 0.38);
+    rightCheek.position.set(0.23, -0.055, -0.01);
+    faceGroup.add(leftCheek, rightCheek);
+
+    // Tiny mouth + Calm smile + Big Yawn O mouth
+    const mouthDot = new THREE.Mesh(new THREE.SphereGeometry(0.022, 12, 10), darkFeatureMat);
+    mouthDot.scale.set(1.4, 0.75, 0.6);
+    mouthDot.position.set(0, -0.075, 0.022);
+
+    const mouthSmile = makeArcMesh(0.048, 0.011, Math.PI);
+    mouthSmile.rotation.z = Math.PI;
+    mouthSmile.position.set(0, -0.055, 0.02);
+    mouthSmile.visible = false;
+
+    const mouthYawnMat = new THREE.MeshStandardMaterial({ color: "#991B1B", roughness: 0.5 });
+    const mouthYawn = new THREE.Mesh(new THREE.SphereGeometry(0.068, 16, 12), mouthYawnMat);
+    mouthYawn.scale.set(0.85, 1.25, 0.5);
+    mouthYawn.position.set(0, -0.085, 0.018);
+    mouthYawn.visible = false;
+
+    faceGroup.add(mouthDot, mouthSmile, mouthYawn);
+
+    // Noodle arms (Shoulder -> Elbow -> Hand)
+    function makeLimbSegment(rTop, rBot, len) {
+      const geo = new THREE.CapsuleGeometry(rTop, len, 8, 16);
+      geo.translate(0, -len * 0.5, 0);
+      return geo;
+    }
+
+    const leftShoulder = new THREE.Group();
+    leftShoulder.position.set(-0.52, 0.22, 0.04);
+    torso.add(leftShoulder);
+    addFuzzyPart(leftShoulder, makeLimbSegment(0.095, 0.095, 0.24));
+    const leftElbow = new THREE.Group();
+    leftElbow.position.set(0, -0.24, 0);
+    leftShoulder.add(leftElbow);
+    addFuzzyPart(leftElbow, makeLimbSegment(0.09, 0.09, 0.22));
+    const leftHand = new THREE.Group();
+    leftHand.position.set(0, -0.23, 0);
+    leftElbow.add(leftHand);
+
+    const rightShoulder = new THREE.Group();
+    rightShoulder.position.set(0.52, 0.22, 0.04);
+    torso.add(rightShoulder);
+    addFuzzyPart(rightShoulder, makeLimbSegment(0.095, 0.095, 0.24));
+    const rightElbow = new THREE.Group();
+    rightElbow.position.set(0, -0.24, 0);
+    rightShoulder.add(rightElbow);
+    addFuzzyPart(rightElbow, makeLimbSegment(0.09, 0.09, 0.22));
+    const rightHand = new THREE.Group();
+    rightHand.position.set(0, -0.23, 0);
+    rightElbow.add(rightHand);
+
+    // Stubby rounded legs
+    const legGeo = new THREE.CapsuleGeometry(0.125, 0.16, 8, 16);
+    legGeo.translate(0, -0.14, 0);
+
+    const leftHip = new THREE.Group();
+    leftHip.position.set(-0.22, -0.34, 0.02);
+    pelvis.add(leftHip);
+    addFuzzyPart(leftHip, legGeo);
+    const leftFoot = new THREE.Group();
+    leftFoot.position.set(0, -0.26, 0.04);
+    leftHip.add(leftFoot);
+
+    const rightHip = new THREE.Group();
+    rightHip.position.set(0.22, -0.34, 0.02);
+    pelvis.add(rightHip);
+    addFuzzyPart(rightHip, legGeo);
+    const rightFoot = new THREE.Group();
+    rightFoot.position.set(0, -0.26, 0.04);
+    rightHip.add(rightFoot);
+
+    // Floating "?" and Red "!" Sprites
+    function makeSymbolSprite(text, color) {
+      const c = document.createElement("canvas");
+      c.width = 128;
+      c.height = 128;
+      const ctx = c.getContext("2d");
+      ctx.font = "900 92px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.lineWidth = 10;
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.strokeText(text, 64, 68);
+      ctx.fillStyle = color;
+      ctx.fillText(text, 64, 68);
+      const tex = new THREE.CanvasTexture(c);
+      const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0 });
+      const sp = new THREE.Sprite(mat);
+      sp.scale.set(0.38, 0.38, 1);
+      return sp;
+    }
+
+    const spriteQ = makeSymbolSprite("?", "#7C3AED");
+    spriteQ.position.set(0.36, 0.62, 0.15);
+    headGroup.add(spriteQ);
+
+    const spriteBang = makeSymbolSprite("!", "#EF4444");
+    spriteBang.position.set(0, 0.72, 0.12);
+    headGroup.add(spriteBang);
+
+    // -----------------------------------------------------------------------
+    // X-Ray Skeleton Overlay (Orange Spine + Dashed Blue Bone Chains + Joint Squares)
+    // -----------------------------------------------------------------------
+    const xrayGroup = new THREE.Group();
+    scene.add(xrayGroup);
+
+    const spineNodes = [pelvis, torso, headGroup, antennaRoot, antennaTip];
+    const spineGeo = new THREE.BufferGeometry().setFromPoints(spineNodes.map(() => new THREE.Vector3()));
+    const spineMat = new THREE.LineBasicMaterial({ color: "#F97316", transparent: true, opacity: 0, depthTest: false });
+    const spineLine = new THREE.Line(spineGeo, spineMat);
+    spineLine.renderOrder = 20;
+    xrayGroup.add(spineLine);
+
+    const boneChains = [
+      [torso, leftShoulder, leftElbow, leftHand],
+      [torso, rightShoulder, rightElbow, rightHand],
+      [pelvis, leftHip, leftFoot],
+      [pelvis, rightHip, rightFoot],
+      [headGroup, leftEar],
+      [headGroup, rightEar],
+    ];
+
+    const chainLines = boneChains.map((chain) => {
+      const geo = new THREE.BufferGeometry().setFromPoints(chain.map(() => new THREE.Vector3()));
+      const mat = new THREE.LineDashedMaterial({
+        color: "#3B82F6",
+        dashSize: 0.06,
+        gapSize: 0.04,
+        transparent: true,
+        opacity: 0,
+        depthTest: false,
+      });
+      const line = new THREE.Line(geo, mat);
+      line.renderOrder = 21;
+      xrayGroup.add(line);
+      return { chain, line, mat };
+    });
+
+    const allJointNodes = [
+      pelvis, torso, headGroup, antennaRoot, antennaTip,
+      leftEar, rightEar,
+      leftShoulder, leftElbow, leftHand,
+      rightShoulder, rightElbow, rightHand,
+      leftHip, leftFoot, rightHip, rightFoot,
+    ];
+
+    const jointSqGeo = new THREE.PlaneGeometry(0.055, 0.055);
+    const jointSqMat = new THREE.MeshBasicMaterial({
+      color: "#2563EB",
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0,
+      depthTest: false,
+    });
+    const jointSquares = allJointNodes.map((node) => {
+      const m = new THREE.Mesh(jointSqGeo, jointSqMat);
+      m.renderOrder = 22;
+      xrayGroup.add(m);
+      return { node, mesh: m };
+    });
+
+    // -----------------------------------------------------------------------
+    // Pose Evaluator + 0.4s Smooth Blender + Follow-Through
+    // -----------------------------------------------------------------------
+    function makePose() {
+      return {
+        rootY: 0, rootRotY: 0, sx: 1, sy: 1, sz: 1,
+        pelvisY: 0.72, torsoRx: 0, torsoRy: 0, torsoRz: 0,
+        headRx: 0, headRy: 0, headRz: 0,
+        lShX: 0, lShZ: -0.25, lElX: -0.2,
+        rShX: 0, rShZ: 0.25, rElX: -0.2,
+        lHipX: 0, lHipZ: 0, rHipX: 0, rHipZ: 0,
+        happyEyes: 0, blushBoost: 0, mouthMode: 0, // 0 dot, 1 smile, 2 yawn
+        showQ: 0, showBang: 0,
+      };
+    }
+
+    function evalStatePose(clipId, t) {
+      const p = makePose();
+      const s = Math.sin;
+      const c = Math.cos;
+
+      if (clipId === 1) {
+        // 1 Hello: one arm up waving
+        const a = t * Math.PI * 2;
+        p.rootY = 0.03 * Math.abs(s(a));
+        p.sy = 1 + 0.035 * s(a * 2);
+        p.sx = p.sz = 1 - 0.018 * s(a * 2);
+        p.torsoRz = -0.06;
+        p.headRz = 0.1 * s(a);
+        p.lShZ = -0.28 + 0.05 * s(a);
+        p.rShZ = 2.25 + 0.38 * s(a * 2);
+        p.rElX = -0.3 + 0.25 * c(a * 2);
+        p.happyEyes = 1;
+        p.mouthMode = 1;
+      } else if (clipId === 2) {
+        // 2 Think: hand scratches head, other on belly, floating "?"
+        const a = t * Math.PI * 2;
+        p.torsoRx = 0.05;
+        p.headRz = -0.14 + 0.04 * s(a);
+        p.headRy = 0.14;
+        p.rShX = -0.75;
+        p.rShZ = 2.05 + 0.14 * s(a * 3);
+        p.rElX = -1.15 + 0.18 * c(a * 3);
+        p.lShX = -0.55;
+        p.lShZ = 0.45;
+        p.lElX = -0.85;
+        p.showQ = 1;
+      } else if (clipId === 3) {
+        // 3 Idea: arm shoots up, red "!" pops
+        const a = Math.min(1, t * 2.2);
+        const pop = Math.sin(Math.min(1, t * 3.0) * Math.PI);
+        p.rootY = 0.12 * pop;
+        p.sy = 1 + 0.11 * pop - 0.04 * (1 - pop);
+        p.sx = p.sz = 1 / Math.sqrt(p.sy);
+        p.rShZ = 2.75 * a;
+        p.rElX = -0.08;
+        p.lShZ = -0.45 * a;
+        p.headRx = -0.08 * pop;
+        p.mouthMode = 1;
+        p.showBang = 1;
+      } else if (clipId === 4) {
+        // 4 Walk: walk in place, arms swinging
+        const a = t * Math.PI * 2;
+        const step = s(a);
+        p.rootY = 0.055 * Math.abs(step);
+        p.sy = 1 - 0.04 * Math.abs(step);
+        p.sx = p.sz = 1 + 0.02 * Math.abs(step);
+        p.torsoRy = 0.14 * step;
+        p.torsoRx = 0.06;
+        p.lHipX = -0.68 * step;
+        p.rHipX = 0.68 * step;
+        p.lShX = 0.72 * step;
+        p.rShX = -0.72 * step;
+        p.lElX = -0.35;
+        p.rElX = -0.35;
+      } else if (clipId === 5) {
+        // 5 Sit: cross-legged, hands on knees, calm smile
+        const a = t * Math.PI * 2;
+        p.pelvisY = 0.48;
+        p.sy = 0.96 + 0.02 * s(a);
+        p.sx = p.sz = 1.04 - 0.01 * s(a);
+        p.lHipX = -1.25;
+        p.lHipZ = -0.45;
+        p.rHipX = -1.25;
+        p.rHipZ = 0.45;
+        p.lShX = -0.62;
+        p.lShZ = -0.15;
+        p.lElX = -0.45;
+        p.rShX = -0.62;
+        p.rShZ = 0.15;
+        p.rElX = -0.45;
+        p.headRx = 0.04 * s(a);
+        p.happyEyes = 1;
+        p.mouthMode = 1;
+      } else if (clipId === 6) {
+        // 6 Dance: arms up, hip sway, bounce, quick twirl
+        const a = t * Math.PI * 2;
+        const twirlProgress = t > 0.6 ? Math.min(1, (t - 0.6) / 0.35) : 0;
+        const easeTwirl = twirlProgress * twirlProgress * (3 - 2 * twirlProgress);
+        p.rootY = 0.09 * Math.abs(s(a * 2));
+        p.rootRotY = easeTwirl * Math.PI * 2;
+        p.sy = 1 + 0.06 * s(a * 2);
+        p.sx = p.sz = 1 - 0.03 * s(a * 2);
+        p.torsoRz = 0.18 * s(a);
+        p.headRz = -0.12 * s(a);
+        p.lShZ = -2.2 + 0.3 * s(a * 2);
+        p.rShZ = 2.2 + 0.3 * c(a * 2);
+        p.lHipZ = -0.16 * s(a);
+        p.rHipZ = -0.16 * s(a);
+        p.happyEyes = 1;
+        p.mouthMode = 1;
+      } else if (clipId === 7) {
+        // 7 Shy: hands cover face, cheeks deepen
+        const a = t * Math.PI * 2;
+        p.torsoRx = 0.08;
+        p.headRx = 0.12;
+        p.headRy = 0.15 * s(a);
+        p.lShX = -1.35;
+        p.lShZ = 0.55;
+        p.lElX = -1.25;
+        p.rShX = -1.35;
+        p.rShZ = -0.55;
+        p.rElX = -1.25;
+        p.blushBoost = 1;
+      } else if (clipId === 8) {
+        // 8 Yawn: big open mouth, arms stretch up
+        const a = s(t * Math.PI);
+        p.sy = 1 + 0.08 * a;
+        p.sx = p.sz = 1 - 0.04 * a;
+        p.headRx = -0.22 * a;
+        p.lShZ = -2.55 * a - 0.25 * (1 - a);
+        p.rShZ = 2.55 * a + 0.25 * (1 - a);
+        p.lElX = -0.1;
+        p.rElX = -0.1;
+        p.mouthMode = a > 0.2 ? 2 : 0;
+      }
+      return p;
+    }
+
+    let currentClip = viewModel.clip;
+    let prevClip = viewModel.clip;
+    let clipTime = 0;
+    let prevClipTime = 0;
+    let blendAlpha = 1.0;
+
+    // Spring follow-through for antenna + head lag
+    let antVelX = 0, antVelZ = 0, antAngX = 0, antAngZ = 0;
+    let sweepProgress = 1.0;
+    let currentXrayMix = 0.0;
+    let camYaw = 0;
+    let dragActive = false;
+    let lastPointerX = 0;
+
+    // -----------------------------------------------------------------------
+    // UI Binding & Event Log
+    // -----------------------------------------------------------------------
+    const stateGrid = document.getElementById("state-grid");
+    const swatchRow = document.getElementById("swatch-row");
+    const eventLogEl = document.getElementById("event-log");
+    const meshSwitch = document.getElementById("mesh-switch");
+    const orbitSwitch = document.getElementById("orbit-switch");
+    const speedSlider = document.getElementById("speed-slider");
+    const speedVal = document.getElementById("speed-val");
+    const tourBtn = document.getElementById("tour-toggle");
+    const stageStatus = document.getElementById("stage-status");
+
+    const pillRefs = {};
+    STATES.forEach((st) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "state-pill" + (st.id === viewModel.clip ? " active" : "");
+      btn.innerHTML = `<div class="pill-fill"></div><span>${st.label}</span>`;
+      btn.addEventListener("click", () => {
+        stopTour();
+        setViewModel("clip", st.id);
+      });
+      stateGrid.appendChild(btn);
+      pillRefs[st.id] = { btn, fill: btn.querySelector(".pill-fill") };
+    });
+
+    const swatchRefs = {};
+    TINTS.forEach((t) => {
+      const sw = document.createElement("button");
+      sw.type = "button";
+      sw.className = "swatch" + (t.id === viewModel.tint ? " selected" : "");
+      sw.style.background = t.body;
+      sw.title = t.name;
+      sw.addEventListener("click", () => {
+        stopTour();
+        setViewModel("tint", t.id);
+      });
+      swatchRow.appendChild(sw);
+      swatchRefs[t.id] = sw;
+    });
+
+    const logHistory = [];
+    const startPerf = performance.now();
+
+    function formatClock() {
+      const sec = (performance.now() - startPerf) / 1000;
+      const mins = String(Math.floor(sec / 60)).padStart(2, "0");
+      const rem = (sec % 60).toFixed(2).padStart(5, "0");
+      return `${mins}:${rem}`;
+    }
+
+    function appendEventLog(msg) {
+      logHistory.unshift(`${formatClock()}  ${msg}`);
+      if (logHistory.length > 7) logHistory.pop();
+      eventLogEl.innerHTML = "";
+      logHistory.forEach((line, idx) => {
+        const div = document.createElement("div");
+        div.className = "log-item";
+        div.style.opacity = String(Math.max(0.22, 1 - idx * 0.14));
+        div.style.color = idx === 0 ? "#111827" : "#4B5563";
+        div.style.fontWeight = idx === 0 ? "700" : "400";
+        div.textContent = line;
+        eventLogEl.appendChild(div);
+      });
+    }
+
+    function flashJsonRow(key) {
+      const row = document.querySelector(`.json-row[data-key="${key}"]`);
+      if (!row) return;
+      row.classList.remove("flash");
+      void row.offsetWidth;
+      row.classList.add("flash");
+      setTimeout(() => row.classList.remove("flash"), 520);
+    }
+
+    function syncUI(changedKey) {
+      const st = STATES.find((s) => s.id === viewModel.clip) || STATES[0];
+      const tn = TINTS[viewModel.tint] || TINTS[0];
+
+      document.documentElement.style.setProperty("--tint", tn.body);
+      document.documentElement.style.setProperty("--tint-soft", tn.soft);
+      document.documentElement.style.setProperty("--tint-track", tn.track);
+
+      document.getElementById("j-clip").textContent = String(viewModel.clip);
+      document.getElementById("c-clip").textContent = `// ${st.key}`;
+      document.getElementById("j-tint").textContent = String(viewModel.tint);
+      document.getElementById("c-tint").textContent = `// ${tn.name}`;
+      document.getElementById("j-xray").textContent = String(viewModel.xray);
+      document.getElementById("c-xray").textContent = viewModel.xray ? "// mesh + bones" : "// fur";
+      document.getElementById("j-speed").textContent = String(Number(viewModel.speed.toFixed(2)));
+      document.getElementById("j-orbit").textContent = String(viewModel.orbit);
+      document.getElementById("c-orbit").textContent = viewModel.orbit ? "// turntable" : "// fixed front";
+
+      if (changedKey) flashJsonRow(changedKey);
+
+      Object.entries(pillRefs).forEach(([id, ref]) => {
+        const active = Number(id) === viewModel.clip;
+        ref.btn.classList.toggle("active", active);
+        if (!active) ref.fill.style.width = "0%";
+      });
+
+      Object.entries(swatchRefs).forEach(([id, el]) => {
+        el.classList.toggle("selected", Number(id) === viewModel.tint);
+      });
+
+      meshSwitch.classList.toggle("on", viewModel.xray === 1);
+      orbitSwitch.classList.toggle("on", viewModel.orbit === 1);
+      speedSlider.value = String(viewModel.speed);
+      speedVal.textContent = `${viewModel.speed.toFixed(2)}x`;
+      stageStatus.textContent = `${autoTour ? "Auto-tour" : "Manual"} • ${st.label}`;
+    }
+
+    function setViewModel(key, value) {
+      const oldVal = viewModel[key];
+      if (oldVal === value) return;
+      viewModel[key] = value;
+
+      if (key === "clip") {
+        prevClip = currentClip;
+        prevClipTime = clipTime;
+        currentClip = value;
+        clipTime = 0;
+        blendAlpha = 0;
+        const st = STATES.find((s) => s.id === value);
+        appendEventLog(`clip ${oldVal} → ${value}  ${st?.key ?? ""}`);
+      } else if (key === "tint") {
+        furUniforms.uPrevColor.value.copy(furUniforms.uColor.value);
+        const tn = TINTS[value];
+        furUniforms.uColor.value.set(tn.body);
+        ballMat.color.set(tn.ball);
+        sweepProgress = 0;
+        appendEventLog(`tint ${oldVal} → ${value}  ${tn.name}`);
+      } else if (key === "xray") {
+        appendEventLog(`xray ${oldVal} → ${value}  ${value ? "mesh+bones" : "fur"}`);
+      } else if (key === "speed") {
+        appendEventLog(`speed ${oldVal} → ${value}`);
+      } else if (key === "orbit") {
+        appendEventLog(`orbit ${oldVal} → ${value}  ${value ? "turntable" : "front"}`);
+      }
+
+      syncUI(key);
+    }
+
+    function stopTour() {
+      if (!autoTour) return;
+      autoTour = false;
+      tourBtn.classList.remove("active");
+      tourBtn.textContent = "Auto-tour: OFF";
+      syncUI();
+    }
+
+    tourBtn.addEventListener("click", () => {
+      autoTour = !autoTour;
+      tourBtn.classList.toggle("active", autoTour);
+      tourBtn.textContent = autoTour ? "Auto-tour: ON" : "Auto-tour: OFF";
+      if (autoTour) tourTimer = 0;
+      syncUI();
+    });
+
+    document.getElementById("mesh-toggle-btn").addEventListener("click", () => {
+      stopTour();
+      setViewModel("xray", viewModel.xray ? 0 : 1);
+    });
+
+    document.getElementById("orbit-toggle-btn").addEventListener("click", () => {
+      stopTour();
+      setViewModel("orbit", viewModel.orbit ? 0 : 1);
+    });
+
+    speedSlider.addEventListener("input", (e) => {
+      stopTour();
+      setViewModel("speed", Number(e.target.value));
+    });
+
+    host.addEventListener("pointerdown", (e) => {
+      dragActive = true;
+      lastPointerX = e.clientX;
+      stopTour();
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      if (!dragActive) return;
+      const dx = e.clientX - lastPointerX;
+      lastPointerX = e.clientX;
+      camYaw += dx * 0.008;
+    });
+
+    let downX = 0;
+    host.addEventListener("pointerdown", (e) => { downX = e.clientX; });
+    host.addEventListener("pointerup", (e) => {
+      if (dragActive && Math.abs(e.clientX - downX) < 5) {
+        const nextClip = (viewModel.clip % STATES.length) + 1;
+        setViewModel("clip", nextClip);
+      }
+      dragActive = false;
+    });
+
+    // Init
+    syncUI();
+    appendEventLog("init  pom_v7.riv ready");
+
+    // -----------------------------------------------------------------------
+    // 60fps Animation Loop
+    // -----------------------------------------------------------------------
+    const clock = new THREE.Clock();
+    const tmpVec = new THREE.Vector3();
+
+    function lerpPose(a, b, t) {
+      const m = {};
+      for (const k of Object.keys(a)) {
+        m[k] = a[k] + (b[k] - a[k]) * t;
+      }
+      return m;
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const rawDt = Math.min(0.05, clock.getDelta());
+      const dt = rawDt * viewModel.speed;
+      furUniforms.uTime.value += dt;
+
+      // Auto-tour scheduler
+      if (autoTour) {
+        tourTimer += rawDt;
+        const step = TOUR_SEQUENCE[tourIndex];
+        if (tourTimer >= step.hold) {
+          tourTimer = 0;
+          tourIndex = (tourIndex + 1) % TOUR_SEQUENCE.length;
+          const next = TOUR_SEQUENCE[tourIndex];
+          setViewModel("clip", next.clip);
+          if (viewModel.tint !== next.tint) setViewModel("tint", next.tint);
+          if (viewModel.xray !== next.xray) setViewModel("xray", next.xray);
+        }
+      }
+
+      // Sweep tint transition
+      if (sweepProgress < 1) {
+        sweepProgress = Math.min(1, sweepProgress + rawDt * 1.55);
+      }
+      furUniforms.uSweep.value = sweepProgress;
+
+      // X-Ray crossfade
+      currentXrayMix += (viewModel.xray - currentXrayMix) * Math.min(1, rawDt * 8.5);
+      furUniforms.uXray.value = currentXrayMix;
+      wireMaterials.forEach((m) => { m.opacity = currentXrayMix * 0.42; });
+      spineMat.opacity = currentXrayMix * 0.95;
+      chainLines.forEach(({ mat }) => { mat.opacity = currentXrayMix * 0.92; });
+      jointSqMat.opacity = currentXrayMix * 0.95;
+
+      // State playback + 0.4s blend
+      const currMeta = STATES.find((s) => s.id === currentClip) || STATES[0];
+      const prevMeta = STATES.find((s) => s.id === prevClip) || STATES[0];
+      clipTime += dt / currMeta.duration;
+      prevClipTime += dt / prevMeta.duration;
+      const loopedCurr = clipTime % 1;
+      const loopedPrev = prevClipTime % 1;
+
+      if (blendAlpha < 1) {
+        blendAlpha = Math.min(1, blendAlpha + rawDt / 0.4);
+      }
+      const smoothBlend = blendAlpha * blendAlpha * (3 - 2 * blendAlpha);
+      const poseA = evalStatePose(prevClip, loopedPrev);
+      const poseB = evalStatePose(currentClip, loopedCurr);
+      const p = lerpPose(poseA, poseB, smoothBlend);
+
+      // Update active pill two-tone progress fill
+      const activePill = pillRefs[viewModel.clip];
+      if (activePill) {
+        activePill.fill.style.width = `${Math.round(loopedCurr * 100)}%`;
+      }
+
+      // Apply bone hierarchy transforms
+      pomRoot.position.y = p.rootY;
+      pomRoot.rotation.y = p.rootRotY;
+      pomRoot.scale.set(p.sx, p.sy, p.sz);
+
+      pelvis.position.y = p.pelvisY;
+      torso.rotation.set(p.torsoRx, p.torsoRy, p.torsoRz);
+      headGroup.rotation.set(p.headRx, p.headRy, p.headRz);
+
+      // Spring follow-through on antenna
+      const targetAntX = -p.torsoRx * 1.4 - p.headRx * 1.1;
+      const targetAntZ = -p.torsoRz * 1.5 - p.headRz * 1.1;
+      antVelX = (antVelX + (targetAntX - antAngX) * 65 * rawDt) * Math.exp(-8 * rawDt);
+      antVelZ = (antVelZ + (targetAntZ - antAngZ) * 65 * rawDt) * Math.exp(-8 * rawDt);
+      antAngX += antVelX * rawDt;
+      antAngZ += antVelZ * rawDt;
+      antennaRoot.rotation.set(antAngX, 0, antAngZ);
+
+      leftShoulder.rotation.set(p.lShX, 0, p.lShZ);
+      leftElbow.rotation.set(p.lElX, 0, 0);
+      rightShoulder.rotation.set(p.rShX, 0, p.rShZ);
+      rightElbow.rotation.set(p.rElX, 0, 0);
+
+      leftHip.rotation.set(p.lHipX, 0, p.lHipZ);
+      rightHip.rotation.set(p.rHipX, 0, p.rHipZ);
+
+      // Facial expressions
+      const showHappy = p.happyEyes > 0.5;
+      leftEyeDot.visible = !showHappy;
+      rightEyeDot.visible = !showHappy;
+      leftEyeHappy.visible = showHappy;
+      rightEyeHappy.visible = showHappy;
+
+      mouthDot.visible = p.mouthMode < 0.5;
+      mouthSmile.visible = p.mouthMode >= 0.5 && p.mouthMode < 1.5;
+      mouthYawn.visible = p.mouthMode >= 1.5;
+
+      const cheekScale = 1 + p.blushBoost * 0.45;
+      leftCheek.scale.set(1.25 * cheekScale, 0.72 * cheekScale, 0.38);
+      rightCheek.scale.set(1.25 * cheekScale, 0.72 * cheekScale, 0.38);
+      blushMat.opacity = 0.62 + p.blushBoost * 0.33;
+
+      // Floating "?" & Red "!"
+      spriteQ.material.opacity = p.showQ;
+      spriteQ.position.y = 0.62 + Math.sin(furUniforms.uTime.value * 3.6) * 0.04;
+      spriteBang.material.opacity = p.showBang;
+      spriteBang.scale.setScalar(0.36 + p.showBang * 0.06 * Math.sin(furUniforms.uTime.value * 8.0));
+
+      // Camera orbit / fixed front
+      if (viewModel.orbit === 1 && !dragActive) {
+        camYaw += rawDt * 0.48;
+      } else if (viewModel.orbit === 0 && !dragActive) {
+        camYaw += (0 - camYaw) * Math.min(1, rawDt * 5.0);
+      }
+      const radius = 4.75;
+      camera.position.set(Math.sin(camYaw) * radius, 1.32, Math.cos(camYaw) * radius);
+      camera.lookAt(0, 0.98, 0);
+
+      // Update X-ray bones & joint squares when visible
+      if (currentXrayMix > 0.01) {
+        pomRoot.updateMatrixWorld(true);
+        const sArr = spineGeo.attributes.position;
+        spineNodes.forEach((n, i) => {
+          n.getWorldPosition(tmpVec);
+          sArr.setXYZ(i, tmpVec.x, tmpVec.y, tmpVec.z);
+        });
+        sArr.needsUpdate = true;
+
+        chainLines.forEach(({ chain, line }) => {
+          const posAttr = line.geometry.attributes.position;
+          chain.forEach((n, i) => {
+            n.getWorldPosition(tmpVec);
+            posAttr.setXYZ(i, tmpVec.x, tmpVec.y, tmpVec.z);
+          });
+          posAttr.needsUpdate = true;
+          line.computeLineDistances();
+        });
+
+        jointSquares.forEach(({ node, mesh }) => {
+          node.getWorldPosition(tmpVec);
+          mesh.position.copy(tmpVec);
+          mesh.quaternion.copy(camera.quaternion);
+        });
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    animate();
+
+    window.addEventListener("resize", () => {
+      if (!host) return;
+      camera.aspect = host.clientWidth / host.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(host.clientWidth, host.clientHeight);
+    });
+  </script>
+</body>
+</html>

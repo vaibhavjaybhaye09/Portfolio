@@ -1,0 +1,55 @@
+# Repository root: Portfolio/
+# Next.js app root: Portfolio/portfolio/
+
+# Dependencies & package managers
+node_modules/
+.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# Next.js build & cache
+.next/
+/out/
+/portfolio/out/
+
+# Production & testing outputs
+/build/
+/portfolio/build/
+/coverage/
+/portfolio/coverage/
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# Environment variables & certificates (keep .env.example tracked)
+.env
+.env.*
+!.env.example
+*.pem
+
+# Debug logs & tool caches
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.pnpm-debug.log*
+.eslintcache
+.turbo/
+
+# Deployment
+.vercel
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+[Dd]esktop.ini
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
