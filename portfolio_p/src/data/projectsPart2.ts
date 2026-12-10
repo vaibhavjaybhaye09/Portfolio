@@ -17,7 +17,7 @@ function makeAdditionalTemplateProject(
     tagline: `Customizable ${focusArea} project slot — pre-wired with README, Mermaid diagram, code editor & preview.`,
     characterReaction: `Project ${indexLabel} is a ready-to-customize ${focusArea} slot! Edit src/data/projectsPart2.ts to swap in your next build.`,
     stackBadges: ["Python", "Django", "React", "AI", "SQL", "Git"],
-    previewImage: "/projects/extra/template-preview.svg",
+    previewImage: "/projects_prn/extra/template-preview.svg",
     tree: [
       {
         id: `p${indexLabel}-readme`,
@@ -36,7 +36,7 @@ This project folder is pre-structured for **${focusArea}** and ready to populate
 ## How to Customize
 1. Open \`src/data/projectsPart2.ts\` in this portfolio workspace.
 2. Replace the title, \`stage\` (\`Production\` | \`Prototype\` | \`Learning\`), description, and stack badges.
-3. Drop real screenshots into \`public/projects/\` and update \`imageUrl\`.
+3. Drop real screenshots into \`public/projects_prn/\` and update \`imageUrl\`.
 `,
       },
       {
@@ -124,7 +124,7 @@ This project folder is pre-structured for **${focusArea}** and ready to populate
             path: `${folderName}/assets/screenshots/preview.svg`,
             nodeType: "file",
             fileKind: "image",
-            imageUrl: "/projects/extra/template-preview.svg",
+            imageUrl: "/projects_prn/extra/template-preview.svg",
           },
           {
             id: `p${indexLabel}-demo`,
@@ -174,7 +174,7 @@ export const PROJECTS_PART_2: ProjectItem[] = [
     characterReaction:
       "Project 06 is the Dynamic PRN Monitoring System — built for reliable status tracking, live filtering, and clean audit trails!",
     stackBadges: ["Python", "Django", "DRF", "SQL", "React", "REST APIs"],
-    previewImage: "/projects/prn/preview.svg",
+    previewImage: "/projects_prn/prn_assets/preview.svg",
     tree: [
       {
         id: "prn-readme",
@@ -312,7 +312,7 @@ def validate_prn_transition(
             path: "06-dynamic-prn-monitoring/assets/screenshots/preview.svg",
             nodeType: "file",
             fileKind: "image",
-            imageUrl: "/projects/prn/preview.svg",
+            imageUrl: "/projects_prn/prn_assets/preview.svg",
           },
           {
             id: "prn-demo",
@@ -360,7 +360,7 @@ def validate_prn_transition(
     characterReaction:
       "Project 07 runs directly on Raspberry Pi hardware! Edge Linux, Pi Camera, OpenCV, and GPIO relay control in one compact unit.",
     stackBadges: ["Raspberry Pi", "Linux", "Python", "OpenCV", "SQLite", "GPIO"],
-    previewImage: "/projects/rpi/preview.svg",
+    previewImage: "/projects_prn/rpi/preview.svg",
     tree: [
       {
         id: "rpi-readme",
@@ -498,7 +498,7 @@ def log_edge_result(db_path: str, part_code: str, passed: bool, latency_ms: floa
             path: "07-raspberry-pi-inspection/assets/screenshots/preview.svg",
             nodeType: "file",
             fileKind: "image",
-            imageUrl: "/projects/rpi/preview.svg",
+            imageUrl: "/projects_prn/rpi/preview.svg",
           },
           {
             id: "rpi-demo",

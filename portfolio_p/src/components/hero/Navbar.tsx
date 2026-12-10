@@ -2,6 +2,7 @@
 
 import { Download, Terminal } from "lucide-react";
 import { PROFILE } from "@/data/profile";
+import { withBasePath } from "@/lib/assetPath";
 import type { SectionId } from "@/hooks/useScrollSection";
 
 interface NavbarProps {
@@ -66,7 +67,7 @@ export function Navbar({ activeSection }: NavbarProps) {
         </div>
 
         <a
-          href={PROFILE.resumePath}
+          href={withBasePath(PROFILE.resumePath)}
           download="Vaibhav_Jaybhaye_Resume.pdf"
           className="btn-primary inline-flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-bold"
         >

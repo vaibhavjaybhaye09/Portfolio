@@ -12,6 +12,7 @@ import {
   Send,
 } from "lucide-react";
 import { PROFILE } from "@/data/profile";
+import { withBasePath } from "@/lib/assetPath";
 
 function LinkedInIcon({ className }: { className?: string }) {
   return (
@@ -50,6 +51,14 @@ export function ContactSection({ onFormInteract }: ContactSectionProps) {
   const [sending, setSending] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
+  const [deliveryMode, setDeliveryMode] = useState<"endpoint" | "mailto">("mailto");
+  const formEndpoint = process.env.NEXT_PUBLIC_CONTACT_FORM_ENDPOINT?.trim() || "";
+
+  const mailtoHref = `mailto:${PROFILE.email}?subject=${encodeURIComponent(
+    `Portfolio Collaboration from ${name.trim() || "Visitor"}`
+  )}&body=${encodeURIComponent(
+    `${message.trim()}\n\nFrom: ${name.trim()} (${email.trim()})`
+  )}`;
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -58,35 +67,47 @@ export function ContactSection({ onFormInteract }: ContactSectionProps) {
     setSending(true);
     setErrorMsg(null);
     try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: name.trim(),
-          email: email.trim(),
-          message: message.trim(),
-        }),
-      });
-      const data = (await res.json()) as { ok?: boolean; error?: string };
-      if (!res.ok || !data.ok) {
-        throw new Error(data.error || "Failed to send message.");
+      if (formEndpoint) {
+        const res = await fetch(formEndpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            name: name.trim(),
+            email: email.trim(),
+            message: message.trim(),
+          }),
+        });
+        const data = (await res.json().catch(() => ({}))) as {
+          ok?: boolean;
+          success?: boolean;
+          error?: string;
+          message?: string;
+        };
+        if (!res.ok || data.ok === false || data.success === false) {
+          throw new Error(data.error || data.message || "Failed to send message.");
+        }
+        setDeliveryMode("endpoint");
+        setSubmitted(true);
+        onFormInteract?.();
+      } else {
+        setDeliveryMode("mailto");
+        setSubmitted(true);
+        onFormInteract?.();
+        window.location.href = mailtoHref;
       }
-      setSubmitted(true);
-      onFormInteract?.();
     } catch (err) {
       setErrorMsg(
         err instanceof Error
           ? err.message
-          : "Unable to send email right now. Please try direct email."
+          : "Unable to send message right now. Please try direct email."
       );
     } finally {
       setSending(false);
     }
   };
-
-  const mailtoHref = `mailto:${PROFILE.email}?subject=${encodeURIComponent(
-    `Portfolio Collaboration from ${name || "Visitor"}`
-  )}&body=${encodeURIComponent(message)}`;
 
   return (
     <section
@@ -177,7 +198,7 @@ export function ContactSection({ onFormInteract }: ContactSectionProps) {
             </div>
 
             <a
-              href={PROFILE.resumePath}
+              href={withBasePath(PROFILE.resumePath)}
               download="Vaibhav_Jaybhaye_Resume.pdf"
               className="btn-primary mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-xl font-display text-[15px] font-bold"
             >
@@ -200,10 +221,28 @@ export function ContactSection({ onFormInteract }: ContactSectionProps) {
             <div className="mt-6 rounded-xl border border-[#7C3AED]/30 bg-[#F3E8FF] p-6 text-center">
               <CheckCircle2 className="mx-auto h-10 w-10 text-[#7C3AED]" />
               <h4 className="mt-3 font-display text-lg font-bold text-[#241C15]">
-                Message Sent to Vaibhav
+                {deliveryMode === "endpoint"
+                  ? "Message Sent to Vaibhav"
+                  : "Email Draft Ready"}
               </h4>
               <p className="mt-1.5 text-[15px] text-[#241C15]/80">
-                Your inquiry from {email} has been delivered to {PROFILE.email}.
+                {deliveryMode === "endpoint" ? (
+                  <>
+                    Your inquiry from {email} has been delivered to {PROFILE.email}.
+                  </>
+                ) : (
+                  <>
+                    Your default email app should open a pre-filled message to{" "}
+                    {PROFILE.email}. If it didn&apos;t open automatically,{" "}
+                    <a
+                      href={mailtoHref}
+                      className="font-semibold text-[#7C3AED] underline"
+                    >
+                      click here to open your email app
+                    </a>
+                    .
+                  </>
+                )}
               </p>
               <button
                 type="button"

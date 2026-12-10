@@ -12,7 +12,7 @@ export const PROJECTS_PART_1: ProjectItem[] = [
     characterReaction:
       "Project 01 is my Production BiogasPlant & EcoDhara SCADA platform — reading PLC/Modbus sensors every 10s and cutting manual reporting by ~40%!",
     stackBadges: ["Python", "Django", "DRF", "MSSQL", "Modbus", "Socket Programming", "JWT"],
-    previewImage: "/projects/scada/dashboard-preview.svg",
+    previewImage: "/projects_prn/scada/dashboard-preview.svg",
     tree: [
       {
         id: "scada-readme",
@@ -165,7 +165,7 @@ def evaluate_machine_health(
             path: "01-industrial-iot-scada/assets/screenshots/dashboard-preview.svg",
             nodeType: "file",
             fileKind: "image",
-            imageUrl: "/projects/scada/dashboard-preview.svg",
+            imageUrl: "/projects_prn/scada/dashboard-preview.svg",
           },
           {
             id: "scada-demo",
@@ -214,7 +214,7 @@ def evaluate_machine_health(
     characterReaction:
       "Project 02 runs custom YOLOv8 (.pt) models over 4–6 live RTSP camera streams with QR master-data checks and multi-processing!",
     stackBadges: ["Python", "YOLOv8", "OpenCV", "RTSP", "FastAPI", "Django DRF", "SQL"],
-    previewImage: "/projects/vision/inspection-preview.svg",
+    previewImage: "/projects_prn/vision/inspection-preview.svg",
     tree: [
       {
         id: "vision-readme",
@@ -354,7 +354,7 @@ def inspect_surface_roi(frame_bgr: np.ndarray, min_defect_area: int = 120) -> di
             path: "02-ai-vision-quality-inspection/assets/screenshots/inspection-preview.svg",
             nodeType: "file",
             fileKind: "image",
-            imageUrl: "/projects/vision/inspection-preview.svg",
+            imageUrl: "/projects_prn/vision/inspection-preview.svg",
           },
           {
             id: "vision-demo",
@@ -402,7 +402,7 @@ def inspect_surface_roi(frame_bgr: np.ndarray, min_defect_area: int = 120) -> di
     characterReaction:
       "Project 03 is the Fleet Fuel Management App — great example of Django REST business rules catching fuel anomalies!",
     stackBadges: ["Python", "Django", "DRF", "SQL", "React", "REST APIs"],
-    previewImage: "/projects/fleet/analytics-preview.svg",
+    previewImage: "/projects_prn/fleet/analytics-preview.svg",
     tree: [
       {
         id: "fleet-readme",
@@ -543,7 +543,7 @@ def check_fuel_efficiency(log: RefuelLog, tolerance_ratio: float = 0.25) -> dict
             path: "03-fleet-fuel-management/assets/screenshots/analytics-preview.svg",
             nodeType: "file",
             fileKind: "image",
-            imageUrl: "/projects/fleet/analytics-preview.svg",
+            imageUrl: "/projects_prn/fleet/analytics-preview.svg",
           },
           {
             id: "fleet-demo",
@@ -591,7 +591,7 @@ def check_fuel_efficiency(log: RefuelLog, tolerance_ratio: float = 0.25) -> dict
     characterReaction:
       "Project 04 connects Django DRF, a 50-page ChromaDB RAG pipeline, an MCP tool server, and Google ADK + Gemini API!",
     stackBadges: ["Python", "Django DRF", "Google ADK", "Gemini API", "MCP", "RAG", "ChromaDB"],
-    previewImage: "/projects/rag-todo/preview.svg",
+    previewImage: "/projects_prn/rag-todo/preview.svg",
     tree: [
       {
         id: "rag-readme",
@@ -743,7 +743,7 @@ class MCPTaskToolRegistry:
             path: "04-agentic-ai-rag-todo/assets/screenshots/preview.svg",
             nodeType: "file",
             fileKind: "image",
-            imageUrl: "/projects/rag-todo/preview.svg",
+            imageUrl: "/projects_prn/rag-todo/preview.svg",
           },
           {
             id: "rag-demo",
@@ -791,7 +791,7 @@ class MCPTaskToolRegistry:
     characterReaction:
       "Project 05 combines Django healthcare workflows with Gemini triage summaries — clean role separation and structured records!",
     stackBadges: ["Django", "DRF", "Gemini", "LLM", "SQL", "React"],
-    previewImage: "/projects/hospital/preview.svg",
+    previewImage: "/projects_prn/hospital/preview.svg",
     tree: [
       {
         id: "hosp-readme",
@@ -916,7 +916,7 @@ A hospital administration and outpatient workflow prototype pairing structured *
             path: "05-ai-hospital-management/assets/screenshots/preview.svg",
             nodeType: "file",
             fileKind: "image",
-            imageUrl: "/projects/hospital/preview.svg",
+            imageUrl: "/projects_prn/hospital/preview.svg",
           },
           {
             id: "hosp-demo",

@@ -14,6 +14,7 @@ import {
   ZoomOut,
 } from "lucide-react";
 import type { ProjectItem, ProjectNode } from "@/data/projects";
+import { withBasePath } from "@/lib/assetPath";
 
 interface ProjectPreviewProps {
   project: ProjectItem;
@@ -299,7 +300,7 @@ export function ProjectPreview({
         </div>
         <div className="overflow-hidden rounded-2xl border border-[#7C3AED]/35 bg-[#09090B] p-4">
           <img
-            src={file.imageUrl ?? project.previewImage}
+            src={withBasePath(file.imageUrl ?? project.previewImage)}
             alt={`${project.title} preview`}
             className="mx-auto w-full max-w-5xl rounded-xl"
           />

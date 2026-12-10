@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, Download, FolderCode } from "lucide-react";
 import { PROFILE } from "@/data/profile";
+import { withBasePath } from "@/lib/assetPath";
 import { MultiCursorTyper } from "@/components/cursors/MultiCursorTyper";
 import type { PomViewModel } from "@/three/pomEngine";
 
@@ -99,7 +100,7 @@ export function HeroSection({
             </a>
 
             <a
-              href={PROFILE.resumePath}
+              href={withBasePath(PROFILE.resumePath)}
               download="Vaibhav_Jaybhaye_Resume.pdf"
               onClick={onResumeClick}
               className="btn-secondary inline-flex h-12 items-center gap-2 rounded-xl px-6 font-display text-[15px] font-bold"
@@ -144,7 +145,7 @@ export function HeroSection({
                 className="glass-card card-interactive flex items-center gap-2 rounded-xl px-3 py-1.5 text-sm font-medium text-[#241C15]"
               >
                 <img
-                  src={tech.icon}
+                  src={withBasePath(tech.icon)}
                   alt={tech.name}
                   className="h-5 w-5 rounded"
                 />

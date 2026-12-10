@@ -74,7 +74,7 @@ export default function PortfolioPage() {
   const handleFormInteract = useCallback(() => {
     triggerReaction(
       "Dance",
-      "Message sent straight to jaybhayevaibhav162@gmail.com!",
+      "Ready to connect via jaybhayevaibhav162@gmail.com!",
       5500
     );
   }, [triggerReaction]);

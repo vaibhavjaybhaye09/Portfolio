@@ -1,5 +1,5 @@
 # Repository root: Portfolio/
-# Next.js app root: Portfolio/portfolio/
+# Next.js app root: Portfolio/portfolio_p/
 
 # Dependencies & package managers
 node_modules/
@@ -14,13 +14,13 @@ node_modules/
 # Next.js build & cache
 .next/
 /out/
-/portfolio/out/
+/portfolio_p/out/
 
 # Production & testing outputs
 /build/
-/portfolio/build/
+/portfolio_p/build/
 /coverage/
-/portfolio/coverage/
+/portfolio_p/coverage/
 
 # TypeScript
 *.tsbuildinfo

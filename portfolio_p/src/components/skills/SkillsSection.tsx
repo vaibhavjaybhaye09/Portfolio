@@ -2,6 +2,7 @@
 
 import { memo } from "react";
 import { SKILL_CATEGORIES, type SkillCategory } from "@/data/skills";
+import { withBasePath } from "@/lib/assetPath";
 
 interface SkillsSectionProps {
   onHoverSkillCategory?: (category: SkillCategory) => void;
@@ -40,7 +41,7 @@ export const SkillsSection = memo(function SkillsSection({
             <div className="flex items-center gap-3.5">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#7C3AED]/20 bg-[#F3E8FF] p-2">
                 <img
-                  src={category.icon}
+                  src={withBasePath(category.icon)}
                   alt={category.title}
                   className="h-7 w-7"
                 />
